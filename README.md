@@ -1,4 +1,6 @@
-<img src="https://thrubit.io/wp-content/uploads/2024/11/thrubit-logo.png" alt="Thrubit" width="180" />
+<p align="center">
+  <a href="https://thrubit.io"><img src="https://thrubit.io/wp-content/uploads/thrubit-logo-dark.svg" alt="Thrubit Logo" width="220" /></a>
+</p>
 
 # AI — Model Training Pipeline Workflow
 
@@ -130,24 +132,20 @@ model-training-pipeline-workflow/
 
 ---
 
-## Local Testing with Thrubit
+## Local Testing
+Run and iterate on the workflow using Thrubit:
 
-1. Open **Thrubit** and point it to this project directory
-2. Select a state machine from the `statemachines/` folder
-3. Load the corresponding event from the `events/` folder
-4. Click **Run** to execute the workflow locally with live step-by-step visualization
-
----
+1. Open Thrubit  
+2. Import `template.yaml`  
+3. Load any event from `/events`  
+4. Execute the workflow locally
 
 ## About Thrubit
-
-**Thrubit** is a desktop application for running and debugging AWS Step Functions locally — no deployment required. Instantly test state machine logic, visualize execution flow, and iterate fast.
-
-[thrubit.io](https://thrubit.io) · [Download](https://thrubit.io/download) · [Docs](https://thrubit.io/docs)
+Thrubit enables fast, cost-free local execution of Step Functions with full visibility into state transitions.
 
 ---
 
-![AWS Step Functions](https://img.shields.io/badge/AWS-Step%20Functions-orange?logo=amazonaws)
-![Node.js](https://img.shields.io/badge/Runtime-Node.js%2018.x-green?logo=node.js)
-![SAM](https://img.shields.io/badge/IaC-AWS%20SAM-blueviolet?logo=amazonaws)
-![License](https://img.shields.io/badge/License-MIT-blue)
+<a href="https://thrubit.io"><img src="https://img.shields.io/badge/Built%20for-Thrubit-35c2f8?style=for-the-badge"></a>
+<img src="https://img.shields.io/badge/AWS-Lambda-F38B00?style=for-the-badge">
+<img src="https://img.shields.io/badge/AWS-Step%20Functions-DD3446?style=for-the-badge">
+
