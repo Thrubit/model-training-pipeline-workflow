@@ -1,0 +1,14 @@
+{
+  "modelName": "Customer Churn Predictor",
+  "modelVersion": "4",
+  "algorithm": "XGBOOST",
+  "datasetId": "DS-CHURN-2026-Q2",
+  "dataSource": "FEATURE_STORE",
+  "targetColumn": "churned_30d",
+  "taskType": "BINARY_CLASSIFICATION",
+  "requestedBy": "ml-platform@company.com",
+  "deploymentStrategy": "CANARY",
+  "performanceThreshold": {
+    "minAucRoc": 0.82
+  }
+}

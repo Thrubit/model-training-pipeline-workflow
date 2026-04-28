@@ -1,0 +1,118 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Thrubit Model Training Pipeline Workflow Sample
+
+Resources:
+  IngestTrainingDataFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/
+      Handler: ingest-training-data.handler
+      Runtime: nodejs18.x
+      Timeout: 10
+
+  PreprocessFeaturesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/
+      Handler: preprocess-features.handler
+      Runtime: nodejs18.x
+      Timeout: 10
+
+  LaunchTrainingJobFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/
+      Handler: launch-training-job.handler
+      Runtime: nodejs18.x
+      Timeout: 10
+
+  EvaluateModelFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/
+      Handler: evaluate-model.handler
+      Runtime: nodejs18.x
+      Timeout: 10
+
+  RegisterModelFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/
+      Handler: register-model.handler
+      Runtime: nodejs18.x
+      Timeout: 10
+
+  DeployModelEndpointFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/
+      Handler: deploy-model-endpoint.handler
+      Runtime: nodejs18.x
+      Timeout: 10
+
+  NotifyTrainingStatusFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/
+      Handler: notify-training-status.handler
+      Runtime: nodejs18.x
+      Timeout: 10
+
+  ModelTrainingPipeline:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Name: ModelTrainingPipeline
+      Description: End-to-end MLOps pipeline covering data ingestion, feature preprocessing, SageMaker training job launch, model evaluation, registry registration, endpoint deployment, and stakeholder notification.
+      DefinitionUri: statemachines/model-training-pipeline.asl.json
+      DefinitionSubstitutions:
+        IngestTrainingDataFunctionArn: !GetAtt IngestTrainingDataFunction.Arn
+        PreprocessFeaturesFunctionArn: !GetAtt PreprocessFeaturesFunction.Arn
+        LaunchTrainingJobFunctionArn: !GetAtt LaunchTrainingJobFunction.Arn
+        EvaluateModelFunctionArn: !GetAtt EvaluateModelFunction.Arn
+        RegisterModelFunctionArn: !GetAtt RegisterModelFunction.Arn
+        DeployModelEndpointFunctionArn: !GetAtt DeployModelEndpointFunction.Arn
+        NotifyTrainingStatusFunctionArn: !GetAtt NotifyTrainingStatusFunction.Arn
+
+  BulkModelRetraining:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Name: BulkModelRetraining
+      Description: Batch retraining of multiple models concurrently using a Map state with MaxConcurrency 3. Supports scheduled monthly retraining runs across all production models.
+      DefinitionUri: statemachines/bulk-model-retraining.asl.json
+      DefinitionSubstitutions:
+        IngestTrainingDataFunctionArn: !GetAtt IngestTrainingDataFunction.Arn
+        PreprocessFeaturesFunctionArn: !GetAtt PreprocessFeaturesFunction.Arn
+        LaunchTrainingJobFunctionArn: !GetAtt LaunchTrainingJobFunction.Arn
+        EvaluateModelFunctionArn: !GetAtt EvaluateModelFunction.Arn
+        RegisterModelFunctionArn: !GetAtt RegisterModelFunction.Arn
+        DeployModelEndpointFunctionArn: !GetAtt DeployModelEndpointFunction.Arn
+        NotifyTrainingStatusFunctionArn: !GetAtt NotifyTrainingStatusFunction.Arn
+
+  ModelDriftEscalation:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Name: ModelDriftEscalation
+      Description: Escalation workflow for models flagged with performance drift. Applies a review hold, runs parallel re-evaluation and retraining, then routes to endpoint rollback or redeployment.
+      DefinitionUri: statemachines/model-drift-escalation.asl.json
+      DefinitionSubstitutions:
+        IngestTrainingDataFunctionArn: !GetAtt IngestTrainingDataFunction.Arn
+        PreprocessFeaturesFunctionArn: !GetAtt PreprocessFeaturesFunction.Arn
+        LaunchTrainingJobFunctionArn: !GetAtt LaunchTrainingJobFunction.Arn
+        EvaluateModelFunctionArn: !GetAtt EvaluateModelFunction.Arn
+        RegisterModelFunctionArn: !GetAtt RegisterModelFunction.Arn
+        DeployModelEndpointFunctionArn: !GetAtt DeployModelEndpointFunction.Arn
+        NotifyTrainingStatusFunctionArn: !GetAtt NotifyTrainingStatusFunction.Arn
+
+  ExpressModelValidation:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Name: ExpressModelValidation
+      Description: Lightweight express validation of a candidate model against a holdout test set. Used for fast shadow-mode evaluation before promoting to production traffic.
+      DefinitionUri: statemachines/express-model-validation.asl.json
+      DefinitionSubstitutions:
+        IngestTrainingDataFunctionArn: !GetAtt IngestTrainingDataFunction.Arn
+        PreprocessFeaturesFunctionArn: !GetAtt PreprocessFeaturesFunction.Arn
+        EvaluateModelFunctionArn: !GetAtt EvaluateModelFunction.Arn
+        DeployModelEndpointFunctionArn: !GetAtt DeployModelEndpointFunction.Arn
+        NotifyTrainingStatusFunctionArn: !GetAtt NotifyTrainingStatusFunction.Arn

@@ -1,0 +1,110 @@
+{
+  "Comment": "End-to-end MLOps pipeline covering data ingestion, feature preprocessing, SageMaker training job launch, model evaluation, registry registration, endpoint deployment, and stakeholder notification.",
+  "StartAt": "IngestTrainingData",
+  "States": {
+    "IngestTrainingData": {
+      "Type": "Task",
+      "Resource": "${IngestTrainingDataFunctionArn}",
+      "Retry": [{ "ErrorEquals": ["States.ALL"], "IntervalSeconds": 3, "MaxAttempts": 2, "BackoffRate": 2 }],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "Next": "TrainingPipelineFailed" }],
+      "Next": "PreprocessFeatures"
+    },
+    "PreprocessFeatures": {
+      "Type": "Task",
+      "Resource": "${PreprocessFeaturesFunctionArn}",
+      "Retry": [{ "ErrorEquals": ["States.ALL"], "IntervalSeconds": 3, "MaxAttempts": 2, "BackoffRate": 2 }],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "Next": "TrainingPipelineFailed" }],
+      "Next": "LaunchTrainingJob"
+    },
+    "LaunchTrainingJob": {
+      "Type": "Task",
+      "Resource": "${LaunchTrainingJobFunctionArn}",
+      "Retry": [{ "ErrorEquals": ["States.ALL"], "IntervalSeconds": 5, "MaxAttempts": 2, "BackoffRate": 2 }],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "Next": "TrainingPipelineFailed" }],
+      "Next": "EvaluateModel"
+    },
+    "EvaluateModel": {
+      "Type": "Task",
+      "Resource": "${EvaluateModelFunctionArn}",
+      "Retry": [{ "ErrorEquals": ["States.ALL"], "IntervalSeconds": 3, "MaxAttempts": 2, "BackoffRate": 2 }],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "Next": "TrainingPipelineFailed" }],
+      "Next": "IsModelAccurate"
+    },
+    "IsModelAccurate": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.evaluation.meetsThreshold",
+          "BooleanEquals": false,
+          "Next": "TrainingPipelineFailed"
+        }
+      ],
+      "Default": "ParallelRegistrationAndDeploy"
+    },
+    "ParallelRegistrationAndDeploy": {
+      "Type": "Parallel",
+      "Branches": [
+        {
+          "StartAt": "RegisterModel",
+          "States": {
+            "RegisterModel": {
+              "Type": "Task",
+              "Resource": "${RegisterModelFunctionArn}",
+              "Retry": [{ "ErrorEquals": ["States.ALL"], "IntervalSeconds": 3, "MaxAttempts": 2, "BackoffRate": 2 }],
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "DeployModelEndpoint",
+          "States": {
+            "DeployModelEndpoint": {
+              "Type": "Task",
+              "Resource": "${DeployModelEndpointFunctionArn}",
+              "Retry": [{ "ErrorEquals": ["States.ALL"], "IntervalSeconds": 5, "MaxAttempts": 2, "BackoffRate": 2 }],
+              "End": true
+            }
+          }
+        }
+      ],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "Next": "TrainingPipelineFailed" }],
+      "Next": "MergeRegistrationAndDeploy"
+    },
+    "MergeRegistrationAndDeploy": {
+      "Type": "Pass",
+      "Parameters": {
+        "modelName.$": "$[0].modelName",
+        "modelVersion.$": "$[0].modelVersion",
+        "algorithm.$": "$[0].algorithm",
+        "datasetId.$": "$[0].datasetId",
+        "dataSource.$": "$[0].dataSource",
+        "targetColumn.$": "$[0].targetColumn",
+        "taskType.$": "$[0].taskType",
+        "requestedBy.$": "$[0].requestedBy",
+        "performanceThreshold.$": "$[0].performanceThreshold",
+        "ingestion.$": "$[0].ingestion",
+        "preprocessing.$": "$[0].preprocessing",
+        "trainingJob.$": "$[0].trainingJob",
+        "evaluation.$": "$[0].evaluation",
+        "modelRegistry.$": "$[0].modelRegistry",
+        "endpoint.$": "$[1].endpoint"
+      },
+      "Next": "NotifyTrainingStatus"
+    },
+    "NotifyTrainingStatus": {
+      "Type": "Task",
+      "Resource": "${NotifyTrainingStatusFunctionArn}",
+      "Retry": [{ "ErrorEquals": ["States.ALL"], "IntervalSeconds": 2, "MaxAttempts": 2, "BackoffRate": 2 }],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "Next": "TrainingPipelineFailed" }],
+      "Next": "TrainingPipelineComplete"
+    },
+    "TrainingPipelineComplete": {
+      "Type": "Succeed"
+    },
+    "TrainingPipelineFailed": {
+      "Type": "Fail",
+      "Error": "TrainingPipelineFailed",
+      "Cause": "Model training pipeline failed at one or more stages. Review execution history for details."
+    }
+  }
+}

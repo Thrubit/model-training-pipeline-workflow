@@ -1,0 +1,24 @@
+{
+  "modelName": "Customer Churn Predictor",
+  "modelVersion": "3",
+  "algorithm": "XGBOOST",
+  "datasetId": "DS-CHURN-2026-Q1",
+  "dataSource": "FEATURE_STORE",
+  "targetColumn": "churned_30d",
+  "taskType": "BINARY_CLASSIFICATION",
+  "requestedBy": "mlops-monitor@company.com",
+  "deploymentStrategy": "CANARY",
+  "performanceThreshold": { "minAucRoc": 0.82 },
+  "driftEscalation": {
+    "driftDetected": true,
+    "driftType": "PERFORMANCE_DEGRADATION",
+    "triggeredAt": "2026-04-26T08:14:00Z",
+    "driftMetric": "aucRoc",
+    "currentValue": 0.776,
+    "baselineValue": 0.841,
+    "driftDelta": -0.065,
+    "endpointName": "customer-churn-predictor-v3-endpoint",
+    "endpointOnHold": true,
+    "escalationLevel": "L2_ML_ENGINEER"
+  }
+}

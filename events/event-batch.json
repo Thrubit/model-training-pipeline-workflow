@@ -1,0 +1,40 @@
+{
+  "models": [
+    {
+      "modelName": "Customer Churn Predictor",
+      "modelVersion": "5",
+      "algorithm": "XGBOOST",
+      "datasetId": "DS-CHURN-2026-Q2",
+      "dataSource": "FEATURE_STORE",
+      "targetColumn": "churned_30d",
+      "taskType": "BINARY_CLASSIFICATION",
+      "requestedBy": "ml-scheduler@company.com",
+      "deploymentStrategy": "CANARY",
+      "performanceThreshold": { "minAucRoc": 0.82 }
+    },
+    {
+      "modelName": "Product Recommendation Ranker",
+      "modelVersion": "2",
+      "algorithm": "LIGHTGBM",
+      "datasetId": "DS-RECS-2026-Q2",
+      "dataSource": "S3",
+      "targetColumn": "clicked",
+      "taskType": "RANKING",
+      "requestedBy": "ml-scheduler@company.com",
+      "deploymentStrategy": "BLUE_GREEN",
+      "performanceThreshold": { "minNdcg": 0.68 }
+    },
+    {
+      "modelName": "Fraud Transaction Detector",
+      "modelVersion": "7",
+      "algorithm": "RANDOM_FOREST",
+      "datasetId": "DS-FRAUD-2026-Q2",
+      "dataSource": "REDSHIFT",
+      "targetColumn": "is_fraud",
+      "taskType": "BINARY_CLASSIFICATION",
+      "requestedBy": "ml-scheduler@company.com",
+      "deploymentStrategy": "CANARY",
+      "performanceThreshold": { "minAucRoc": 0.91 }
+    }
+  ]
+}

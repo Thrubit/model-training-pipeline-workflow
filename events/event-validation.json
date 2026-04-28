@@ -1,0 +1,14 @@
+{
+  "modelName": "Revenue Forecast Model",
+  "modelVersion": "2",
+  "algorithm": "LIGHTGBM",
+  "datasetId": "DS-REVENUE-2026-Q2",
+  "dataSource": "GLUE_CATALOG",
+  "targetColumn": "revenue_next_quarter",
+  "taskType": "REGRESSION",
+  "requestedBy": "data-science@company.com",
+  "deploymentStrategy": "CANARY",
+  "validationMode": "SHADOW",
+  "shadowTrafficPercent": 5,
+  "performanceThreshold": { "minR2": 0.78 }
+}
